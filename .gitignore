@@ -1,0 +1,16 @@
+# Go
+bin/
+*.exe
+*.test
+
+# Rust
+target/
+Cargo.lock
+
+# Node/General (optional)
+node_modules/
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
