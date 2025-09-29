@@ -1,0 +1,41 @@
+syntax = "proto3";
+package engine.v1;
+
+message Value {
+  oneof kind {
+    string s = 1;
+    double n = 2;
+    bool b = 3;
+    string datetime_iso = 4; // RFC3339
+  }
+  string currency = 10; // "<amount> <CCY>"
+}
+
+message Inputs { map<string, Value> items = 1; }
+
+message TargetKeys { repeated string keys = 1; }
+
+message ComputeRequest {
+  Inputs inputs = 1;
+  TargetKeys targets = 2;
+  string rules_yaml = 3; // optional
+  string rules_json = 4; // optional
+}
+
+message TraceNode {
+  string op = 1;
+  string note = 2;
+  repeated Value args = 3;
+  repeated TraceNode children = 4;
+  Value result = 5;
+}
+
+message ComputeResult {
+  map<string, Value> values = 1;
+  map<string, TraceNode> traces = 2;
+  repeated string errors = 3;
+}
+
+service RuleEngine {
+  rpc Compute(ComputeRequest) returns (ComputeResult);
+}

@@ -1,0 +1,142 @@
+{
+  "national_id_norm": {
+    "op": "match",
+    "on": {
+      "op": "attr",
+      "key": "country"
+    },
+    "cases": {
+      "US": {
+        "op": "attr",
+        "key": "ssn"
+      },
+      "UK": {
+        "op": "attr",
+        "key": "nino"
+      }
+    },
+    "default": {
+      "op": "const",
+      "value": {
+        "t": "Null"
+      }
+    }
+  },
+  "risk_score": {
+    "op": "add",
+    "exprs": [
+      {
+        "op": "if",
+        "cond": {
+          "op": "attr",
+          "key": "pep"
+        },
+        "then": {
+          "op": "const",
+          "value": {
+            "t": "Num",
+            "v": "3"
+          }
+        },
+        "els": {
+          "op": "const",
+          "value": {
+            "t": "Num",
+            "v": "0"
+          }
+        }
+      },
+      {
+        "op": "if",
+        "cond": {
+          "op": "gt",
+          "left": {
+            "op": "attr",
+            "key": "txn_count_30d"
+          },
+          "right": {
+            "op": "const",
+            "value": {
+              "t": "Num",
+              "v": "100"
+            }
+          }
+        },
+        "then": {
+          "op": "const",
+          "value": {
+            "t": "Num",
+            "v": "2"
+          }
+        },
+        "els": {
+          "op": "const",
+          "value": {
+            "t": "Num",
+            "v": "0"
+          }
+        }
+      }
+    ]
+  },
+  "kyc_level": {
+    "op": "if",
+    "cond": {
+      "op": "ge",
+      "left": {
+        "op": "attr",
+        "key": "risk_score"
+      },
+      "right": {
+        "op": "const",
+        "value": {
+          "t": "Num",
+          "v": "5"
+        }
+      }
+    },
+    "then": {
+      "op": "const",
+      "value": {
+        "t": "Str",
+        "v": "Enhanced Due Diligence"
+      }
+    },
+    "els": {
+      "op": "const",
+      "value": {
+        "t": "Str",
+        "v": "Standard Due Diligence"
+      }
+    }
+  },
+  "ccy_example": {
+    "op": "concat",
+    "delim": " ",
+    "exprs": [
+      {
+        "op": "to_string",
+        "expr": {
+          "op": "const",
+          "value": {
+            "t": "Currency",
+            "v": {
+              "amount": "123.45",
+              "ccy": "USD"
+            }
+          }
+        }
+      },
+      {
+        "op": "upper",
+        "expr": {
+          "op": "const",
+          "value": {
+            "t": "Str",
+            "v": "note"
+          }
+        }
+      }
+    ]
+  }
+}
